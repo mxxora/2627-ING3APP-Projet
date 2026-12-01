@@ -20,11 +20,21 @@
  * Tests     : testPlanifierQuatre, testPlanifierToutesLesPaires, testPlanifierUnSeul,
  *             testPlanifierHuit
  * ======================================================================== */
-int planifierRencontres(int nbParticipants, Rencontre rencontres[]) {
-    (void)nbParticipants; (void)rencontres; /* à supprimer */
-    return 0;
-}
 
+int planifierRencontres(int nbParticipants, Rencontre rencontres[]) {
+    int nbRencontres = 0;
+
+    for (int i = 0; i < nbParticipants; i++) {
+        for (int j = i + 1; j < nbParticipants; j++) {
+            rencontres[nbRencontres].indice1 = i;
+            rencontres[nbRencontres].indice2 = j;
+            rencontres[nbRencontres].vainqueur = -1;
+            nbRencontres++;
+        }
+    }
+
+    return nbRencontres;
+}
 /* ===================== TODO(etudiant) — Jour 3 — B2 =====================
  * But       : remettre un combattant en pleine forme avant un nouveau combat du tournoi.
  * Reçoit    : pCombattant (MODIFIÉ).
@@ -32,8 +42,11 @@ int planifierRencontres(int nbParticipants, Rencontre rencontres[]) {
  *             ATTENTION : son nombre de victoires ne change pas.
  * Tests     : testRemettreEnForme
  * ======================================================================== */
+
 void remettreEnForme(Combattant *pCombattant) {
-    (void)pCombattant; /* à supprimer */
+    pCombattant->pv = pCombattant->pvMax;
+    pCombattant->potions = NB_POTIONS_DEPART;
+    pCombattant->enDefense = 0;
 }
 
 /* ===================== TODO(etudiant) — Jour 4 — B2 =====================
@@ -51,8 +64,21 @@ void remettreEnForme(Combattant *pCombattant) {
  * Tests     : testTournoiToutesLesRencontresJouees, testTournoiTotalDesVictoires,
  *             testTournoiVictoiresCoherentes, testTournoiRemiseEnForme
  * ======================================================================== */
-void jouerTournoi(Combattant participants[], Rencontre rencontres[], int nbRencontres) {
-    (void)participants; (void)rencontres; (void)nbRencontres; /* à supprimer */
+
+void jouerTournoi(Combattant participants[], Rencontre rencontres[],
+                 int nbRencontres) {
+    for (int i = 0; i < nbRencontres; i++) {
+        Rencontre *rencontre = &rencontres[i];
+        int indice1 = rencontre->indice1;
+        int indice2 = rencontre->indice2;
+
+        remettreEnForme(&participants[indice1]);
+        remettreEnForme(&participants[indice2]);
+
+        int resultat = combattre(&participants[indice1], &participants[indice2]);
+        rencontre->vainqueur = (resultat == 1) ? indice1 : indice2;
+        participants[rencontre->vainqueur].victoires++;
+    }
 }
 
 /* ===================== TODO(etudiant) — Jour 5 — B2 =====================
@@ -75,6 +101,29 @@ void jouerTournoi(Combattant participants[], Rencontre rencontres[], int nbRenco
  *             testCreerRencontresBeaucoup
  * ======================================================================== */
 Rencontre *creerRencontres(int nbParticipants, int *pNbRencontres) {
-    (void)nbParticipants; (void)pNbRencontres; /* à supprimer */
-    return NULL;
+    *pNbRencontres = 0;
+
+    if (nbParticipants < 2) {
+        return NULL;
+    }
+
+    int premierFacteur = nbParticipants;
+    int secondFacteur = nbParticipants - 1;
+
+    if (premierFacteur % 2 == 0) {
+        premierFacteur = premierFacteur / 2;
+    } else {
+        secondFacteur = secondFacteur / 2;
+    }
+
+    int nbRencontres = premierFacteur * secondFacteur;
+    Rencontre *rencontres = malloc(nbRencontres * sizeof(Rencontre));
+
+    if (rencontres == NULL) {
+        return NULL;
+    }
+
+    *pNbRencontres = planifierRencontres(nbParticipants, rencontres);
+    return rencontres;
 }
+
