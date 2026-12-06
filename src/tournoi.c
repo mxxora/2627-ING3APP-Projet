@@ -75,7 +75,7 @@ void jouerTournoi(Combattant participants[], Rencontre rencontres[],
         remettreEnForme(&participants[indice1]);
         remettreEnForme(&participants[indice2]);
 
-        int resultat = combattre(&participants[indice1], &participants[indice2]);
+        int resultat = combattre(&participants[indice1], &participants[indice2], 0);
         rencontre->vainqueur = (resultat == 1) ? indice1 : indice2;
         participants[rencontre->vainqueur].victoires++;
     }
