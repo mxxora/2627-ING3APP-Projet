@@ -20,7 +20,23 @@
  *             testTriUnSeul, testTriDeplaceLesStructuresEntieres
  * ======================================================================== */
 void trierParVictoires(Combattant participants[], int nbParticipants) {
-    (void)participants; (void)nbParticipants; /* à supprimer */
+    for (int i = 0; i < nbParticipants - 1; i++) {
+        int indiceMeilleur = i;
+
+        for (int j = i + 1; j < nbParticipants; j++) {
+            if (participants[j].victoires > participants[indiceMeilleur].victoires ||
+                (participants[j].victoires == participants[indiceMeilleur].victoires &&
+                 strcmp(participants[j].nom, participants[indiceMeilleur].nom) < 0)) {
+                indiceMeilleur = j;
+            }
+        }
+
+        if (indiceMeilleur != i) {
+            Combattant temporaire = participants[i];
+            participants[i] = participants[indiceMeilleur];
+            participants[indiceMeilleur] = temporaire;
+        }
+    }
 }
 
 /* ---------- Fourni : à savoir lire et expliquer ----------
